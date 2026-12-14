@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>YellowBB</title>
+<meta name="claude:search" content="Робочий застосунок кафе YellowBB для офіціанта та бармена: столики 1–10 і бар, електронне меню з розумним пошуком, замовлення зі статусами, режим генератора, доступність страв і підрахунок каси. Дані зберігаються на пристрої. Схожий на касовий POS-додаток для кафе.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700&family=Unbounded:wght@600;800&family=Pacifico&display=swap">
+<style>
+:root{--bg:#fdf1f6;--cd:#fff;--tx:#3b1b2c;--mu:#8c6579;--ln:#f3d5e1;--y:#e8508b;--b:#6b1f46;--bn:#6a63e8;--w:#f08a24;--ok:#1f9d63;--bd:#c62839;box-sizing:border-box;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#1c0e17;--cd:#2b1623;--tx:#fcebf3;--mu:#cb9fb4;--ln:#4d2a3e;--b:#3d1029;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#1c0e17;--cd:#2b1623;--tx:#fcebf3;--mu:#cb9fb4;--ln:#4d2a3e;--b:#3d1029;color-scheme:dark}
+*{box-sizing:border-box}html,body{margin:0;overscroll-behavior-y:none}body{background:radial-gradient(800px 280px at 85% -60px,color-mix(in srgb,var(--y) 28%,transparent),transparent) no-repeat,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96'%3E%3Cg fill='rgb(232,80,139)' fill-opacity='.1'%3E%3Cg transform='translate(24 28) rotate(-18)'%3E%3Cellipse cx='0' cy='6' rx='9' ry='7.5'/%3E%3Ccircle cx='-10' cy='-6' r='3.6'/%3E%3Ccircle cx='-3.5' cy='-12' r='3.6'/%3E%3Ccircle cx='4' cy='-12' r='3.6'/%3E%3Ccircle cx='10.5' cy='-6' r='3.6'/%3E%3C/g%3E%3Cg transform='translate(72 74) rotate(16) scale(.8)'%3E%3Cellipse cx='0' cy='6' rx='9' ry='7.5'/%3E%3Ccircle cx='-10' cy='-6' r='3.6'/%3E%3Ccircle cx='-3.5' cy='-12' r='3.6'/%3E%3Ccircle cx='4' cy='-12' r='3.6'/%3E%3Ccircle cx='10.5' cy='-6' r='3.6'/%3E%3C/g%3E%3Ccircle cx='74' cy='22' r='3.4'/%3E%3Ccircle cx='81' cy='15' r='2.2'/%3E%3Ccircle cx='68' cy='14' r='1.8'/%3E%3Ccircle cx='20' cy='80' r='2.6'/%3E%3C/g%3E%3C/svg%3E"),var(--bg);color:var(--tx);font:16px/1.4 Onest,system-ui,sans-serif;min-height:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+button{background:var(--cd);border:1px solid var(--ln);border-radius:16px;padding:12px 14px;min-height:48px;cursor:pointer;box-shadow:0 2px 0 var(--ln);transition:transform .08s}button:active{transform:translateY(1px) scale(.98)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--y);outline-offset:1px}
+input,select,textarea{background:var(--cd);border:1px solid var(--ln);border-radius:12px;padding:12px;width:100%;min-height:48px}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;background:radial-gradient(rgba(255,255,255,.16) 1.6px,transparent 2px) 0 0/16px 16px,linear-gradient(120deg,var(--b),color-mix(in srgb,var(--b) 50%,#e8508b));border-bottom:4px solid var(--y);color:#fff;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px}
+
+.bw{flex:1;line-height:1.15}.lg{font:400 28px Pacifico,cursive;color:#fff;display:block;line-height:1.25;text-shadow:0 2px 0 rgba(0,0,0,.2)}.au{display:block;margin:2px 0 0;color:#fff;opacity:.9;font-size:12.5px;font-weight:500;letter-spacing:.05em}h3{font:700 15px Onest,sans-serif;margin:20px 0 8px;color:var(--mu)}.me{font-size:14px;opacity:.85}
+.gen{background:var(--w);color:#10233f;border-radius:99px;padding:3px 10px;font-weight:700;font-size:13px}
+main{padding:16px 14px 104px;max-width:900px;margin:auto}
+nav{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;background:var(--cd);border:1px solid var(--ln);border-radius:24px;box-shadow:0 10px 28px rgba(120,30,70,.25);padding:4px;z-index:6}
+nav button{flex:1 0 auto;border:0;border-radius:20px;font-size:12.5px;padding:10px 11px;background:none;color:var(--mu);white-space:nowrap}
+nav button.on{background:linear-gradient(135deg,#f58bb3,var(--y));color:#fff;font-weight:700;box-shadow:0 3px 10px rgba(232,80,139,.4)}
+h2{font:800 20px Unbounded,sans-serif;margin:0;flex:1}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.tb{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;min-height:116px;border-radius:22px;padding:14px;box-shadow:0 2px 0 var(--ln)}
+.tb i{font:800 30px Unbounded,sans-serif;font-style:normal}.tb span{font-size:13.5px;color:var(--mu)}.tb em{font-style:normal;font-weight:700}
+.tb.has{background:color-mix(in srgb,var(--bn) 14%,var(--cd));border-color:var(--bn)}.tb.work{background:color-mix(in srgb,var(--w) 18%,var(--cd));border-color:var(--w)}.tb.pay{background:color-mix(in srgb,var(--ok) 16%,var(--cd));border-color:var(--ok)}
+.pl{border-radius:99px;padding:3px 10px;font-size:13px;background:var(--ln)}
+.bar{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.big{width:100%;background:linear-gradient(135deg,#f58bb3,var(--y));color:#fff;border:0;border-radius:20px;min-height:58px;font-size:17px;font-weight:700;margin-bottom:12px;box-shadow:0 6px 16px rgba(232,80,139,.35),inset 0 -3px 0 rgba(0,0,0,.14)}.big:active{transform:translateY(2px);box-shadow:0 2px 8px rgba(232,80,139,.3),inset 0 -1px 0 rgba(0,0,0,.14)}
+.ln{background:var(--cd);border:1px solid var(--ln);border-radius:14px;padding:12px;margin-bottom:8px}
+.ln.x b,.ln.x .l1 span{text-decoration:line-through;opacity:.5}
+.l1{display:flex;justify-content:space-between;gap:8px;margin-bottom:8px}
+.l2{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}.l2>b{min-width:24px;text-align:center}
+.chip{--c:var(--bn);background:var(--c);color:#fff;border:0;border-radius:99px;font-weight:700;padding:8px 14px;min-height:40px}
+.chip.lock{opacity:.6}.x{color:var(--bd)}small{color:var(--mu);display:block;margin-top:6px}
+.tot{display:flex;justify-content:space-between;font-size:20px;padding:12px 4px}
+.row{display:flex;gap:8px;margin-bottom:8px}.row>*{flex:1}
+.ok{background:var(--ok);color:#fff;border:0;font-weight:700}.gh{width:100%;color:var(--mu)}
+.em{color:var(--mu);text-align:center;padding:24px 8px}
+.chs{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px}.chs button{white-space:nowrap;min-height:40px;padding:8px 14px;border-radius:99px}.chs .on{background:var(--b);color:#fff;border-color:var(--b)}
+.it{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;margin-bottom:6px}.it span{color:var(--mu);font-size:13px;display:block}
+.it.off{opacity:.55}.tag{background:var(--bd);color:#fff;border-radius:99px;padding:2px 9px;font-size:12px}
+.oc{background:var(--cd);border:1px solid var(--ln);border-radius:14px;padding:12px;margin-bottom:10px}.oh{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin-bottom:8px}.oh em{flex:1;color:var(--mu);font-style:normal;font-size:13px}
+.cl{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--ln)}
+.cr{display:flex;align-items:center;gap:8px;background:var(--cd);border:1px solid var(--ln);border-radius:12px;padding:6px 10px;margin-bottom:6px}.cr>span{flex:1;font-weight:700}.cr>b{min-width:92px;text-align:right}
+.cr .s{display:flex;gap:4px;align-items:center}.cr input{width:72px;text-align:center}.cr button{width:44px;padding:0}
+.ctot{position:sticky;bottom:calc(82px + env(safe-area-inset-bottom,0px));background:var(--b);color:#fff;border-radius:14px;padding:14px;display:flex;justify-content:space-between;font:800 20px Unbounded,sans-serif;margin:10px 0}
+.sh{position:fixed;inset:0;background:rgba(8,16,32,.55);z-index:10;display:flex;align-items:flex-end;justify-content:center}.sh[hidden]{display:none}
+.pn{background:var(--bg);width:100%;max-width:700px;max-height:88%;overflow:auto;border-radius:20px 20px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px))}
+.pn label{display:block;margin:8px 0 4px;color:var(--mu);font-size:14px}
+.th{width:48px;height:48px;object-fit:cover;border-radius:12px;flex:none}.ph{width:100%;max-height:240px;object-fit:cover;border-radius:16px;margin-bottom:10px}.lb{display:inline-flex;align-items:center;justify-content:center;background:var(--cd);border:1px solid var(--ln);border-radius:16px;padding:12px 14px;min-height:48px;cursor:pointer;box-shadow:0 2px 0 var(--ln)}.rw{display:grid;grid-template-columns:1fr 72px 76px 44px;gap:6px;margin-bottom:6px}.rw button,.rw select,.rw input{padding:8px;min-width:0}.tr{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--ln)}
+.tcc{background:var(--cd);border:1px solid var(--ln);border-radius:22px;overflow:hidden;margin-bottom:12px;cursor:pointer;box-shadow:0 2px 0 var(--ln)}.tp{position:relative;height:124px;background:color-mix(in srgb,var(--y) 9%,var(--cd));display:flex;align-items:center;justify-content:center;overflow:hidden}.tp img{width:100%;height:100%;object-fit:cover}.tp svg{height:100px;width:100px}.tg{display:inline-block;background:var(--b);color:#fff;border-radius:99px;padding:4px 12px;font-size:12.5px;font-weight:700}.tp .tg{position:absolute;top:10px;left:10px}.pr{background:var(--y);color:#fff;border-radius:99px;padding:6px 14px;font-weight:700;white-space:nowrap}.tp .pr{position:absolute;top:10px;right:10px}.ad{position:absolute;right:8px;bottom:8px;min-height:36px;padding:5px 10px;font-size:13px}.tb2{padding:12px 14px}.tb2>p{margin:4px 0 10px;color:var(--mu);font-size:13.5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.7em}.tb2>b{display:block;line-height:1.25}.ft{display:flex;justify-content:space-between;border-top:1px solid var(--ln);padding-top:10px;color:var(--mu);font-size:14px}.ft b{color:var(--y)}.ck{display:inline-block;width:22px;height:22px;border:2px solid var(--y);border-radius:7px;vertical-align:middle;margin-right:8px}.ck.on{background:var(--y)}
+.nc{padding:14px}.nh{display:flex;align-items:center;gap:8px;margin-bottom:8px}.nh small{margin:0 0 0 auto}.tt{font:800 18px Unbounded,sans-serif}.pg{height:8px;border-radius:99px;background:var(--ln);overflow:hidden}.pg i{display:block;height:100%;background:var(--ok);border-radius:99px;transition:width .3s}.pt{margin:6px 0 8px;font-weight:700;font-size:14px}.nr{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 12px;margin-bottom:6px;border-radius:12px;background:color-mix(in srgb,var(--y) 8%,var(--cd));border-left:5px solid var(--y)}.nr em{display:block;font-style:normal;color:var(--mu);font-size:13px}.nr .chip{min-height:30px;padding:4px 12px;font-size:13px;flex:none}.ln.sel{outline:3px solid var(--y)}
+.bell{display:inline-flex;align-items:center;justify-content:center;gap:2px;min-height:44px;min-width:44px;padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.16);color:#fff;border:0;box-shadow:none;font-size:13px}.bell b{background:var(--y);border-radius:99px;padding:0 7px;margin-left:4px}
+.cg{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:10px}.cg>.em{grid-column:1/-1}.cg .tcc{margin:0}.tcc.off{opacity:.65}.tcc.off .pr{background:var(--bd)}.tp .tg{max-width:58%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ft span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-right:6px}
+.hd{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin:2px 0 12px}.hd h2{margin-top:8px}.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}.bx{background:var(--cd);border:1px solid var(--ln);border-radius:16px;padding:10px 12px;margin-bottom:8px}.g2 .bx{margin:0}.bx small{margin:0 0 4px;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase}.bx.gn{border-color:var(--y)}.pmr{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:16px 0 8px}.pmr h3{margin:0}.pmw{display:flex;gap:2px;background:var(--cd);border:1px solid var(--ln);border-radius:99px;padding:3px}.pmw button{min-height:34px;padding:4px 12px;border-radius:99px;border:0;box-shadow:none;background:none}.pmw .on{background:var(--y);color:#fff;font-weight:700}.rws .tr{background:var(--cd);border:1px solid var(--ln);border-radius:14px;padding:12px 14px;margin-bottom:6px}.tr .g{color:var(--y)}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom,0px));background:var(--tx);color:var(--bg);padding:10px 16px;border-radius:99px;z-index:20;max-width:90%}
+@media(prefers-reduced-motion:no-preference){.pn{animation:up .18s ease-out}@keyframes up{from{transform:translateY(24px);opacity:.6}}}
+</style>
+</head>
+<body>
+<div id="app"></div><div id="sh" class="sh" hidden></div>
+<script>
+const D=`#Сніданки
+Френч тост з крем сиром та ягідним конфі|260|вершкове масло, вершки, кориця, крем сир, ягідне компоте, горішки
+Дуже сирна вівсяна каша з пармезаном та яйцем пашот|270|вівсяна каша на молоці, сир чеддер, пармезан, яйце пашот
+Дуже смачна солона каша|250|220гр, цільна вівсяна крупа, пармезан, соус дор блю
+Піцетта з мисливськими ковбасками та перепелиними яйцями|310|250гр, соус бешамель, моцарела, мисливські ковбаски, перепелині яйця, сирний соус ДорБлю, легкий салат|!
+Деруни з лососем на мусі з бринзи з соусом том ям|400|320гр, картопляні деруни, мус з бринзи, слабосолений лосось, соус том ям
+Панкейки з сиром чеддер, соусом чеддер, беконом та окатою|350|370гр, панкейки, сир чеддер, соус чеддер, смажений бекон, оката яєчня
+Панкейки з лососем, яйцем пашот та соусом голандез|360|270гр, панкейки, слабосолений лосось, яйце пашот, соус голандез
+Великий Англійський сніданок з скремблом|410|415гр, квасоля в томатному соусі, курячі сосисочки, картопляник, зелений салат, гриби ерінги, тост, скрембл з двох яєць
+Великий Бучанський сніданок|440|400гр, панкейки, омлет з камамбером і пармезаном, лосось, червона ікра, вершкове масло, авокадо, мікс зелені
+Дуже смачна солодка каша|260|300гр, вівсяна крупа, молоко, кокосові вершки, чорничне компоте, сезонні ягоди
+Панкейки Сюзетт|300|панкейки, апельсиновий соус Сюзетт, ванільне морозиво
+Панкейки з соусом сабайон, фруктовим компоте, морозивом та мигдалевими пелюстками|300|300гр
+Панкейки з солоною карамеллю та кавовим маслом|295|200гр, домашні панкейки, солона карамель, фундук, домашнє масло з кавою
+6 солодких міні млинців|335|280гр, млинці з вишнею, маком, солодким сиром, заварний крем, вишневий соус
+Ліниві вареники з ягідним конфітюром, заварним кремом та полуницею|285|280гр
+Вівсяна каша на воді без додатків|100|200гр, цільна вівсяна крупа на воді
+#Бенедикти
+Яйця Бенедикт з беконом та соусом голандез|370|265гр, булочка бріош, бекон, два яйця пашот, соус голандез
+Яйця Бенедикт з ростбіфом та соусом голандез|390|
+Яйце Бенедикт з креветками, крем сиром, авокадо та соусом голандез|430|
+Яйця Бенедикт з прошутто, в’яленими томатами та соусом голандез|390|
+Яйце Бенедикт з червоною ікрою, авокадо кремом та соусом голандез|410|
+Яйце Бенедикт з копченою індичкою, сиром чедер та соусом голандез|380|
+#Сирники
+Солоні сирники з лососем|340|315гр, бринза, зелень, слабосолений лосось, соус дзадзикі
+Солоні сирники з креветками та соусом дорблю|365|
+Сирники солодкі з соусом горгонзола та карамелізованою грушею|310|
+Сирники фісташка|360|
+Сирники піна-колада|310|300гр, ванільні сирники, соус піна-колада
+Сирники з маком та пряною вишнею|300|
+Сирники з родзинками та солоною карамеллю|300|315гр, родзинки, солона карамель, ванільна сметана, смажений фундук
+Сирники з курагою та пряним абрикосово-ромовим джемом|290|
+Сирники зі сметаною|210|200гр
+#Додатки до сніданків
+Картопляник|70|
+Соус дзадзикі|45|
+Соус ДорБлю|65|
+Халапеньйо копчений|50|
+Лосось с/с|160|
+Авокадо крем або пів авокадо|70|
+Яйце пашот|40|
+Сирний соус|55|
+Яйце смажене|40|
+Прошутто|110|
+Хліб|35|
+Сметана|40|
+Мікс салату|40|
+Скрембл з двох яєць|80|
+Ковбаски курячі|150|
+Тунець консервований|75|
+Огірок свіжий|35|
+Помідор чері|40|
+Філе куряче су-від|80|
+Омлет з двох яєць|80|
+Сир камамбер|40|
+Боби адамаме|50|
+Ікра червона|150|
+Креветка смажена|150|
+Солона карамель|50|
+Сало|50|
+#Піца!
+Піца Ідеально Гостра|350|450гр, томатний соус, моцарела, бекон, салямі, копчений халапеньйо, маринована цибуля|!
+Піца Дофіга Сирна|350|450гр, вершковий соус, моцарела, чеддер, пармезан, горгонзола, ріккота|!
+Піца Дуже Грибна|350|450гр, вершковий соус, моцарела, гриби шампіньйони, ерінги, шимаджі, гливи, білі сухі гриби|!
+Піца з Грушею|350|450гр, вершковий соус, моцарела, груша, горгонзола, пармезан, фундук, гострий мед|!
+Піца з прошутто|360|450гр, томатний соус, моцарела, руккола, прошутто, томати черрі, пармезан|!
+Піца Маргарита|290|380гр, томатний соус, моцарела, базилік|!
+Піца Мортаделка|350|450гр, вершковий соус, моцарела, мортаделла, страчателла, фісташки|!
+Піца Пепероні пікантна|350|450гр, томатний соус, моцарела, пепероні, пармезан|!
+Піца Українська|350|450гр, соус барбекю, моцарела, сало з печі, мариновані огірки, маринована червона цибуля, діжонська гірчиця|!
+Піца Чікен Барбекю|350|450гр, соус барбекю, моцарела, копчена курка, сирокопчена курячa ковбаска, цибуля фрі, зелена цибуля|!
+Піца Максимально Гостра|430|450гр, суміш перців халапеньйо та Кароліна Ріпер, подається зі сметаною|!
+Піца з лососем|400|450гр, лосось, моцарела, вершковий соус, ікра тобіко|!
+Піца чілі кон карне|350|450гр, томатний соус, моцарела, шинка, копчене куряче філе, мисливські ковбаски, прошутто, зелень|!
+Піца Вітелло Тоннато|400|450гр, вершковий соус, моцарела, ростбіф, соус вітелло тоннато, в’ялені томати, каперси, пармезан, мікс зелені|!
+Піца Цезаріо|360|450гр, вершковий соус, моцарела, курка, смажений бекон, салат ромен з соусом цезар, перепелині яйця, черрі, пармезан|!
+#Додатки до піци
+Сир моцарелла|50|
+Сир пармезан|40|
+Шинка|40|
+Пепероні|60|
+Бекон|50|
+Огірки мариновані|40|
+Цибуля марс|20|
+Соус барбекю|50|
+Лосось слабосолений|150|
+Халапеньйо копчений перець|50|
+Гриби шампіньйони|50|
+Філе куряче копчене|60|
+Ковбаса мортаделла|75|
+#Закуски та салати
+Оселедець Матіас з картоплею|250|
+Курячий паштет з цибулевим конфітюром|200|120гр, паштет з курячої печінки, цибулевий конфітюр, чорничний соус
+Брі з ягідним соусом|330||!
+Хвостики королівських креветок з соусом тар тар|330||!
+Брускети з крем сиром|240|150гр, крем сир з хамоном і грушею, крем сир з запеченим перцем, крем сир з лососем
+Брускети Вітелло Тоннато|240|150гр, ростбіф з телячої вирізки, соус з тунця та анчоусів
+Пивний Сет 1 на двох|600|крильця курячі BBQ, стріпси з курячого філе, цибулеві кільця, сирні палички, пельмені з м’ясом, грінки, картопля фрі, соус сирний, кетчуп, маринований огірок|!
+Пивний Сет 2 на двох|600|кальмар стріпси, нагетси рибні, цибулеві кільця, сирні палички, пельмені з рибою, картопля по-селянськи, грінки, соус тартар, соус сирний, маринований огірок|!
+Сет до вина і не тільки|350|210гр, сир брі, бебі моцарела, пармезан, салямі, хамон, оливки, горішки, сир дор блю, куряча бастурма, гострий мед
+Теплий салат зі слабосоленим лососем|370|
+Нісуаз|340|300гр, тунець, шпинат, салат ромен, черрі, смажена картопля, боби едамаме, стручкова квасоля, яйце, соус з оливкової олії, гірчиці, каперсів, анчоусів і петрушки
+Салат з ростбіфом|380|220гр, мікс салату, ромен, запечений болгарський перець, черрі, в’ялені томати, пармезан, ростбіф, соус з анчоусів і тунця
+Зелений салат з грушею|360|265гр, карамелізована груша, горіхи, хамон, сир брі
+Салат овочевий з фетою|250|250гр, помідори, огірки, болгарський перець, маслини, оливки, фета, ароматна олія
+Не Цезар з лососем|390|265гр, ромен, черрі, перепелині яйця, слабосолений лосось, чіпси з багету, пармезан, соус з анчоусів, пармезану та гірчиці|!
+Не Цезар з креветками|410||!
+Не Цезар з куркою|375|265гр, ромен, черрі, перепелині яйця, курочка су-від, чіпси з багету, пармезан, соус з анчоусів, пармезану та гірчиці|!
+#Вареники та пельмені
+Вареники з картоплею та грибами|260|260гр, картопля, гриби, грибний вершковий соус, смажені ерінги
+Вареники з м’ясом та сирним соусом чеддер|290|280гр, відварена свинина, соус чеддер, карамелізована цибуля
+Вареники з вишнею|260|290гр, вишні, вишневий кисіль, сметана
+Пельмені з молодої баранини в соусі дор блю|350|280гр, молода баранина, пряні спеції, соус дорблю
+Пельмені з білої риби з креветкою, соусом том ям та червоною ікрою|380|270гр, морська риба аргентина, соус том ям, смажена креветка, червона ікра
+#Перші страви
+Солянка з копченостями|350|
+Борщик|255|червоний буряк, свинячі ребра, картопля, капуста, квасоля, копчена груша, чорнослив, цибуля, часник, зелень, сметана, сало, бородинський хліб, копчений халапеньйо
+Бульйон з пельменями з індички|190|350гр, м’ясний бульйон, зелень, пельмені з індички
+Крем суп гарбузовий з креветкою|260|
+#Основні страви
+Креветки з картоплею та соусом|450||!
+Картопляне пюре з курячими ковбасками та грибним соусом|350|
+Шніцель з курячого філе з картопляним пюре|350|
+Шніцель зі свинини з картопляним пюре|350|
+Курча в гірчично-медовому соусі з картопляним пюре|320||!
+Деруни з креветками, зі сметаною та червоною ікрою|420|картопляні деруни, смажені креветки, соус з копченої сметани та червоної ікри
+Деруни з сиром чеддер, соусом чеддер, беконом та окатою|380|400гр, деруни, сир чеддер, соус чеддер, смажений бекон, оката яєчня
+Деруни з рваною свининою, мусом з бринзи та грибним соусом|390|350гр, деруни, мус з бринзи, томлена свинина, грибний соус
+Деруни з лососем та соусом том ям на мусі з бринзи|400|320гр, деруни, слабосолений лосось, мус з бринзи, соус том ям
+Паста з кнелями з індички та вершково сирним соусом|290|260гр, кнелі з індички, спагеті, вершково-сирний соус
+Паста Negro з морепродуктами|420|
+Мак енд чіз з беконом|320|290гр, макарони, смажений бекон, сирний соус, петрушка, пармезан, халапеньйо, паприка, мікрогрін
+Паста з фісташковим песто та курячим філе су-від|360|280гр, песто з фісташок, куряче філе су-від, пармезан, фісташки
+Трюфельна карбонара|350|
+Нагетси курячі з картоплею фрі та соусом|320||!
+Шніцель з білої риби в panko з печеною картоплею та соусом тар тар|380||!
+#Десерти
+Тірамісу Рафаелло|225|
+Меренговий рулет|180|
+Макарон в асортименті|80|
+Трубочка зі згущеним молоком|80|
+Горішок зі згущеним молоком|50|
+Морозиво натуральне крафт|40|на вибір: фісташкове, шоколадне, ванільне або орео
+Вафельний торт|130|
+Чізкейк снікерс порційний|200|
+Чізкейк «Груша-горгонзола»|200|
+Чізкейк «Манго-маракуйя»|200|
+Чізкейк «Ягідний»|200|
+Лимонний пиріг|100|
+Кокосовий цитрус|160|
+Трубочка з білковим кремом|75|
+Карамельний медівник|210|
+Кексик|75|
+Торт Ягідний пломбір|180|
+Шоколадний пиріг|120|
+#Гарніри
+Картопля фрі з соусом|130|
+Картопля по-селянськи з соусом|135|
+Картопляне пюре з вершковим маслом та вершками|130|
+#Для дітей
+Картопляне пюре з індичими котлетками|230|
+Панкейки без соусів|150|
+Пельмені індичі зі сметаною|190|
+#Кава
+Американо|70|
+Еспресо|65|
+Капучино|85|
+Латте|90|
+Раф|105|
+Какао|85|
+Флет вайт|115|
+Кава з апельсиновим соком|120|
+Кава Kopi Luwak|300|
+Кава Kopi Wine|150|
+Американо Mars|110|
+Американо без кофеїну|70|
+Еспресо Тонік|110|
+Айс Латте|110|
+Айс Капучино|100|
+Американо з молоком|85|
+Какао Bounty|100|
+#Чай
+Чай крафт 0.3|75|на вибір: Диня-Маракуйя, Шипшина-Малина-Імбир, Чорниця-Лаванда, Барбарис-М’ята, Вишня-Кориця-Ваніль, Імбир-Лайм-Мед, Полуниця-Малина-Чебрець
+Чай крафт 0.6|150|на вибір: Диня-Маракуйя, Шипшина-Малина-Імбир, Чорниця-Лаванда, Барбарис-М’ята, Вишня-Кориця-Ваніль, Імбир-Лайм-Мед, Полуниця-Малина-Чебрець
+Лимон/лайм/апельсин|15|
+#Лимонади
+Mohito б/а|120|м’ята, лайм, цукровий сироп, sprite
+Лимонад класичний|120|м’ята, імбир, цукровий сироп, лимонний сік, содова
+Blue Curacao|120|сироп блю кюрасао, кокосовий сироп, лимонний фреш, содова, sprite
+Sunrise|120|апельсиновий сік, персиковий сік, сироп гренадин, сироп маракуйя, sprite
+Cinderella (Попелюшка)|120|персиковий сік, апельсиновий сік, ананасовий сік, schweppes
+Passion Fruit (маракуйя)|150|пюре маракуйя, sprite, содова, сироп маракуйя
+Aloe Mango|150|вода алое, пюре манго, содова, сироп манго
+Mohito б/а 1Л|330|
+Лимонад класичний 1Л|300|
+Sunrise 1Л|330|
+Blue Curacao 1Л|320|
+Passion Fruit 1Л|360|
+Aloe Mango 1Л|360|
+Cinderella 1Л|330|
+Піна-колада|150|
+Тонізуючий гранат|150|
+Фреш|100|
+Мілк шейк|140|
+#Коктейлі
+Gin & tonic|250|джин, тонік, лайм або лимон, лід
+Long Island|250|горілка, джин, ром, апельсиновий лікер, текіла, цукровий сироп, лимонний сік, кола
+Tequila Sunrise|250|срібна текіла, апельсиновий сік, сироп гренадін, лід
+Коктейль Mohito|250|білий ром, цукровий сироп, содова, лайм, м’ята, лід
+Bad girl|250|віскі Джеймісон, ананасовий сік, лимонний сік, цукровий сироп, лід
+Jungl Juice|250|джин, банановий лікер, апельсиновий сік, лимонний фреш, лід
+Graf Jagermeister|250|білий джин, єгермейстер, мартіні россо, сироп вишні, вишневий сік, лимонний фреш, лід
+Negroni|250|джин, кампарі, мартіні россо, лід
+Hugo|250|ігристе, лікер з бузини, лимонний фреш, содова, лайм, лід
+Whiskey Sour|250|віскі, лимонний фреш, цукровий сироп, піноутворювач, лід
+Coffee Sour|250|віскі, лікер Kahlua, цукровий сироп, лимонний сік, еспресо, піноутворювач, лід
+Amaretto Sour|250|лікер амаретто, сік лайму, ром Oakheart, цукровий сироп, лід, піноутворювач
+Strawberry Gin Sour|250|рожевий джин, лимонний сік, цукровий сироп, полуничний сироп, піноутворювач, лід
+White Lady|250|білий джин, лікер Triple Sec, лимонний сік, цукровий сироп, піноутворювач, лід
+Penicillin|250|віскі Red Label, віскі Monkey Shoulder, лимонний сік, імбирно-медовий сироп, лід
+Peach Sour|250|білий джин, персиковий лікер, Aperol, персиковий сироп, лимонний сік, піноутворювач, лід
+Tropicana|250|
+Глінтвейн|150|
+Б52|200|
+Коктейль «Tiramisu»|250|
+Коктейль «Ruby Fizz»|250|
+Коктейль «Porn Star»|330|
+Коктейль «Pina Colada»|240|
+#Вино
+Leleka Wines White, біле напівсолодке|160|
+Marlborough Sauvignon Blanc, біле сухе|230|150мл
+Pinot Grigio|160|150мл
+Marlborough Sun Riesling, біле напівсухе|230|150мл
+Kindzmarauli|160|150мл
+Просекко бочкове|130|150мл
+Leleka Wines Red, червоне напівсолодке|160|
+Santa Fosca Vino Rosso, червоне сухе|160|
+Gato Negro Merlot, сухе червоне|160|
+Вино безалкогольне Chardonnay, біле солодке|150|
+Ігристе Borgofulvia Spumante Bianco dolce|550|
+Cava Tradicion Brut, Delapierre|650|
+Cremant De Bourgogne Brut Rose|800|
+#Пиво
+Пиво розливне Стелла Артуа|130|330мл
+#Міцний алкоголь
+Віскі 50мл|150|
+Джин 50мл|140|
+Ром 50мл|130|
+Текіла 50мл|150|
+Горілка 50мл|100|
+Лікери та вермути 50мл|150|
+Коньяк та бренді 50мл|120|`;
+const BAR=['Кава','Чай','Лимонади','Коктейлі','Вино','Пиво','Міцний алкоголь'];
+function seed(){let c='',all=false,n=0;const r=[];D.split('\n').forEach(s=>{if(!s)return;if(s[0]==='#'){all=s.endsWith('!');c=s.slice(1).replace(/!$/,'');return}const a=s.split('|');r.push({id:'m'+(++n),c,n:a[0],p:+a[1]||0,i:a[2]||'',g:all||a[3]==='!'})});return r}
+const $=s=>document.querySelector(s),uid=()=>Math.random().toString(36).slice(2,9),K='ybb-v1';
+const R={admin:'Адмін',waiter:'Офіціант',bar:'Бармен',cook:'Повар'};
+const ST={n:['Нове','--bn'],w:['Очікує','--mu'],c:['Готується','--w'],r:['Готово','--ok'],x:['Скасовано','--bd']};
+const NX={n:'w',w:'c',c:'r',r:'n'};
+const money=n=>Number(n||0).toLocaleString('uk-UA')+' ₴';
+const kf=k=>(k/100).toLocaleString('uk-UA',{minimumFractionDigits:k%100?2:0})+' ₴';
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let S=null;try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
+if(!S||!S.menu)S={menu:seed(),cats:[],bc:BAR.slice(),orders:{},hist:[],gen:false,off:{},cash:{},user:{n:'',r:'admin'},log:[],seq:1};
+const ui={tab:'t',tbl:null,q:'',c:'',pq:'',pc:'',aq:'',f:'all',xq:'',xc:'Коктейлі'};
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+S.nt=S.nt||[];S.dev=S.dev||uid();S.seen=S.seen||0;
+{const t=S.menu.find(m=>m.n==='Tequila Sunrise');if(t&&!t.tc){t.tc={rows:[{n:'Срібна текіла',a:'50',u:'мл'},{n:'Апельсиновий сік',a:'150',u:'мл'},{n:'Сироп Гренадін',a:'15',u:'мл'},{n:'Лід',a:'повний келих',u:''}],gl:'Хайбол',me:'Білд (у келиху)',gn:'Слайс апельсина / лайм',st:'Наливати гренадін обережно по стінці або через барну ложку для ефекту світанку.'};save()}}
+const who=()=>S.user.n||R[S.user.r];
+const log=t=>{S.log.unshift({t:Date.now(),w:who(),x:t});if(S.log.length>80)S.log.length=80};
+const hm=t=>new Date(t).toLocaleTimeString('uk-UA',{hour:'2-digit',minute:'2-digit'});
+const cats=()=>[...new Set([...S.menu.map(m=>m.c),...S.cats])];
+const un=m=>S.off[m.id]?'вручну':(S.gen&&m.g?'генератор':'');
+const tn=k=>k==='B'?'Бар':'Столик '+k;
+const total=o=>o.lines.filter(l=>l.st!=='x').reduce((s,l)=>s+l.p*l.q,0);
+const keys=[...Array(10)].map((_,i)=>String(i+1)).concat('B');
+const canSt=l=>S.user.r==='admin'||(l.d==='bar'?S.user.r==='bar':(S.user.r==='waiter'||S.user.r==='cook'));
+function find(id){for(const k in S.orders){const l=S.orders[k].lines.find(x=>x.id===id);if(l)return[k,S.orders[k],l]}return null}
+function toast(t){let e=$('#toast');if(!e){e=document.createElement('div');e.id='toast';document.body.appendChild(e)}e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,1800)}
+function sheet(h){const e=$('#sh');e.innerHTML='<div class="pn">'+h+'</div>';e.hidden=false}
+const closeSheet=()=>{$('#sh').hidden=true;$('#sh').innerHTML=''};
+let pend=null;const ask=(t,f)=>{pend=f;sheet('<p>'+t+'</p><div class="row"><button class="ok" data-a="yes">Так</button><button data-a="cl">Ні</button></div>')};
+/* сповіщення */
+function note(to,x){S.nt.unshift({id:uid(),t:Date.now(),to,x,dev:S.dev,by:who()});if(S.nt.length>60)S.nt.length=60}
+const mine=()=>S.nt.filter(n=>n.to.includes(S.user.r)&&!(S.hid||{})[n.id]);
+const unread=()=>mine().filter(n=>n.t>S.seen).length;
+function beep(){try{const a=new(window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.connect(g);g.connect(a.destination);o.frequency.value=880;g.gain.value=.08;o.start();setTimeout(()=>{o.stop();a.close()},180)}catch(e){}}
+function checkNew(){const l=S.nt[0];if(ui.ln===undefined){ui.ln=l?l.t:0;return}S.nt.filter(n=>n.t>ui.ln&&n.dev!==S.dev&&n.to.includes(S.user.r)).forEach(n=>{toast(ntx(n));beep();try{navigator.vibrate&&navigator.vibrate(200)}catch(e){}});if(l)ui.ln=Math.max(ui.ln,l.t)}
+function ntOpen(){S.seen=Date.now();save();const l=mine();sheet(`<h2 style='margin-bottom:8px'>Сповіщення</h2>${l.length?l.slice(0,40).map(n=>`<div class='ln'><b>${esc(n.x)}</b><small>${hm(n.t)}, ${esc(n.by)}</small></div>`).join(''):'<p class="em">Поки порожньо.</p>'}<button class='gh' data-a='cl'>Закрити</button>`);render()}
+/* спільні сповіщення, згруповані */
+const LBL={nb:'Новий напій',nc:'Нова страва',rd:'ГОТОВО',cg:'Готується',cx:'Скасовано',qt:'Зміна кількості',cm:'Коментар',st:'Статус позицій'},NC={rd:'--ok',cg:'--w',cx:'--bd',st:'--w'};
+const agg=a=>{const m={};a.forEach(x=>{x=typeof x==='string'?x:x.n;m[x]=(m[x]||0)+1});return Object.entries(m).map(([k,v])=>v>1?k+' ×'+v:k).join(', ')};
+const ntx=n=>{if(!n.kind)return n.x;if(['nb','nc','st'].includes(n.kind)){const L=ntLive(n);return n.tbl+': '+(n.kind==='st'?(L.act&&L.done===L.act?'усе готово':'готово '+L.done+' з '+L.act):LBL[n.kind]+' — '+agg(n.items))}return n.tbl+': '+LBL[n.kind]+' — '+agg(n.items)};
+function note(to,kind,tbl,item){const now=Date.now(),b=s=>s.split(/ ×|: /)[0];const n=S.nt.slice(0,12).find(x=>x.kind===kind&&x.tbl===tbl&&x.to[0]===to[0]&&now-x.t<120000);if(n){if(kind==='qt'||kind==='cm')n.items=n.items.filter(i=>b(i)!==b(item));n.items.push(item);n.t=now;n.id=uid();n.by=who();n.dev=S.dev}else{S.nt.unshift({id:uid(),t:now,to,kind,tbl,items:[item],dev:S.dev,by:who()});if(S.nt.length>60)S.nt.length=60}S.nt.sort((a,c)=>c.t-a.t)}
+function ntOpen(){S.seen=Date.now();S.hid=S.hid||{};const ids=new Set(S.nt.map(n=>n.id));Object.keys(S.hid).forEach(k=>{if(!ids.has(k))delete S.hid[k]});save();ntSheet();render()}
+function ntSheet(){const l=mine(),sel=ui.nsel||{},cnt=Object.keys(sel).length;sheet(`<h2 style='margin-bottom:8px'>Сповіщення</h2><div class='row'><button data-a='nm'>${ui.nmode?'Готово':'Вибрати'}</button><button data-a='nca' ${l.length?'':'disabled'}>Очистити все</button></div>${l.length?l.slice(0,50).map(n=>`<div class='ln' ${ui.nmode?`data-a='ns' data-n='${n.id}'`:''}>${ui.nmode?`<span class='ck ${sel[n.id]?'on':''}'></span>`:''}<b>${esc(n.tbl||'')}</b>${n.kind?` <span class='tag' style='background:var(${NC[n.kind]||'--bn'})'>${LBL[n.kind]}</span><p style='margin:6px 0 0'>${esc(agg(n.items))}</p>`:`<p>${esc(n.x)}</p>`}<small>${hm(n.t)}, ${esc(n.by)}</small></div>`).join(''):'<p class="em">Поки порожньо.</p>'}${ui.nmode?`<button class='big' data-a='ncs' ${cnt?'':'disabled'}>Очистити вибрані (${cnt})</button>`:''}<button class='gh' data-a='cl'>Закрити</button>`)}
+function note(to,kind,tbl,item,lid){const now=Date.now(),b=s=>s.split(/ ×|: /)[0],live=['nb','nc','st'].includes(kind),it=live?{n:item,id:lid}:item;const n=S.nt.slice(0,12).find(x=>x.kind===kind&&x.tbl===tbl&&x.to[0]===to[0]&&now-x.t<120000);if(n){if(live){if(!n.items.some(i=>i.id===lid))n.items.push(it)}else{if(kind==='qt'||kind==='cm')n.items=n.items.filter(i=>b(i)!==b(item));n.items.push(it)}n.t=now;n.id=uid();n.by=who();n.dev=S.dev}else{S.nt.unshift({id:uid(),t:now,to,kind,tbl,items:[it],dev:S.dev,by:who()});if(S.nt.length>60)S.nt.length=60}S.nt.sort((a,c)=>c.t-a.t)}
+function ntLive(n){const rows=n.items.map(i=>{i=typeof i==='string'?{n:i}:i;const f=i.id&&find(i.id);return{n:i.n,l:f?f[2]:null}});const act=rows.filter(r=>!r.l||r.l.st!=='x');return{rows,act:act.length,done:act.filter(r=>r.l&&r.l.st==='r').length}}
+function ntCard(n,sel){const live=['nb','nc','st'].includes(n.kind);let body;if(live){const L=ntLive(n),p=L.act?Math.round(L.done/L.act*100):0;body=`<div class='pg'><i style='width:${p}%'></i></div><div class='pt'>${L.act&&L.done===L.act?`<span class='tag' style='background:var(--ok)'>Усе готово</span>`:`Готово ${L.done} з ${L.act}`}</div>`+L.rows.map(r=>{const s=r.l?r.l.st:'';return`<div class='nr'><div><b>${esc(r.n)}</b>${r.l&&r.l.q>1?' ×'+r.l.q:''}${r.l&&r.l.cm?`<em>${esc(r.l.cm)}</em>`:''}</div>${s?`<span class='chip' style='--c:var(${ST[s][1]})'>${ST[s][0]}</span>`:''}</div>`}).join('')}else body=n.kind?`<p style='margin:6px 0 0'>${esc(agg(n.items))}</p>`:`<p>${esc(n.x)}</p>`;return`<div class='ln nc ${sel[n.id]?'sel':''}' ${ui.nmode?`data-a='ns' data-n='${n.id}'`:''}>${ui.nmode?`<span class='ck ${sel[n.id]?'on':''}'></span>`:''}<div class='nh'><b class='tt'>${esc(n.tbl||'')}</b>${n.kind?`<span class='tag' style='background:var(${NC[n.kind]||'--bn'})'>${LBL[n.kind]}</span>`:''}<small>${hm(n.t)}</small></div>${body}<small>${esc(n.by)}</small></div>`}
+function ntSheet(){const l=mine(),sel=ui.nsel||{},cnt=Object.keys(sel).length;sheet(`<h2 style='margin-bottom:8px'>Сповіщення</h2><div class='row'><button data-a='nm'>${ui.nmode?'Готово':'Вибрати'}</button><button data-a='nca' ${l.length?'':'disabled'}>Очистити все</button></div>${l.length?l.slice(0,50).map(n=>ntCard(n,sel)).join(''):'<p class="em">Поки порожньо.</p>'}${ui.nmode?`<button class='big' data-a='ncs' ${cnt?'':'disabled'}>Очистити вибрані (${cnt})</button>`:''}<button class='gh' data-a='cl'>Закрити</button>`)}
+/* пошук */
+const norm=s=>s.toLowerCase().replace(/ё/g,'е').replace(/[’ʼ`'‘]/g,'').replace(/ы/g,'и').replace(/э/g,'е').replace(/ъ/g,'').replace(/(кури|курк|куря|курч|куре)\w*/g,'кур').replace(/креветк\w*|креветок/g,'креветк').replace(/карто(пл|шк|фел)\w*/g,'картопл').replace(/(.)\1+/g,'$1');
+const wd=s=>norm(s).split(/[^а-яіїєґa-z0-9']+/).filter(Boolean);
+function lev(a,b){const d=[];for(let i=0;i<=a.length;i++){d[i]=[i];for(let j=1;j<=b.length;j++)d[i][j]=i?0:j}for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[a.length][b.length]}
+const sk=s=>s.replace(/[іиїеєаяоуюйь]/g,'').replace(/[гґ]/g,'к').replace(/д/g,'т').replace(/[зц]/g,'с').replace(/ж/g,'ш').replace(/в/g,'ф').replace(/б/g,'п');
+function sc(x,y){if(y.startsWith(x))return 4;const L=x.length;if(L>3&&y.includes(x))return 3;if(L<4)return 0;const tol=L<6?1:L<9?2:3;if(lev(x,y.slice(0,L))<=tol||lev(x,y)<=tol)return 2;const a=sk(x),b=sk(y);if(a.length>2&&(b.startsWith(a)||lev(a,b.slice(0,a.length))<=(a.length>4?1:0)))return 1;return 0}
+function hit(q,m){const t=wd(q);if(!t.length)return 1;const wn=wd(m.n),wi=wd(m.i+' '+m.c);const f=x=>{let b=0;wn.forEach(y=>{b=Math.max(b,sc(x,y)?sc(x,y)+1:0)});wi.forEach(y=>{b=Math.max(b,sc(x,y))});return b};let s=0,ok=1;for(const x of t){const v=f(x);if(!v){ok=0;break}s+=v}if(ok)return s;return t.length>1?f(t.join('')):0}
+/* дії з замовленням */
+function addLine(k,m){const u=un(m);if(u){toast('Недоступно: '+u);return}const o=S.orders[k]||(S.orders[k]={no:S.seq++,at:Date.now(),by:who(),lines:[]});delete o.bill;const e=o.lines.find(l=>l.m===m.id&&!l.cm&&l.st==='n');if(e)e.q++;else o.lines.push({id:uid(),m:m.id,n:m.n,p:m.p,q:1,cm:'',st:'n',d:S.bc.includes(m.c)?'bar':'hall',by:who(),t:Date.now()});log(tn(k)+': додано '+m.n);note(S.bc.includes(m.c)?['bar']:['cook'],S.bc.includes(m.c)?'nb':'nc',tn(k),m.n,(e||o.lines[o.lines.length-1]).id);save();render();toast('Додано: '+m.n)}
+/* екрани */
+function stat(k){const o=S.orders[k];if(!o)return['free','Вільний'];if(o.bill)return['pay','Очікує оплати'];if(o.lines.some(l=>l.st==='c'))return['work','В роботі'];return['has','Є замовлення']}
+function line(l){const c=canSt(l);return`<div class="ln ${l.st}"><div class="l1"><b>${esc(l.n)}</b><span>${money(l.p*l.q)}</span></div><div class="l2">${l.st==='x'?`<button data-a="del" data-i="${l.id}">Прибрати</button>`:`<button data-a="q" data-i="${l.id}" data-d="-1">−</button><b>${l.q}</b><button data-a="q" data-i="${l.id}" data-d="1">+</button>`}<button class="chip ${c?'':'lock'}" style="--c:var(${ST[l.st][1]})" data-a="st" data-i="${l.id}">${ST[l.st][0]}</button>${l.st!=='x'?`<button class="x" data-a="cx" data-i="${l.id}">Скасувати</button>`:''}</div>${l.st==='x'?'':`<input data-i2="${l.id}" placeholder="Коментар (без цибулі, без соусу)" value="${esc(l.cm)}">`}<small>${l.d==='bar'?'Бар':'Зал'}, ${esc(l.by)}, ${hm(l.t)}</small></div>`}
+function orderView(k){const o=S.orders[k],s=stat(k);return`<div class="bar"><button data-a="back">Назад</button><h2>${tn(k)}</h2><span class="pl">${s[1]}</span></div><button class="big" data-a="pick">Додати страву</button>${o?o.lines.map(line).join('')+`<div class="tot"><span>Разом</span><b>${money(total(o))}</b></div><div class="row"><button data-a="bill">${o.bill?'Зняти рахунок':'Рахунок'}</button><button data-a="mv">Перенести</button></div><div class="row"><button class="ok" data-a="pay" data-p="Готівка">Готівка</button><button class="ok" data-a="pay" data-p="Картка">Картка</button></div><button class="gh" data-a="clr">Очистити столик</button>`:'<p class="em">Замовлення порожнє. Додайте першу страву.</p>'}`}
+function tablesView(){if(ui.tbl)return orderView(ui.tbl);return`<div class="grid">${keys.map(k=>{const s=stat(k),o=S.orders[k];return`<button class="tb ${s[0]}" data-a="open" data-k="${k}"><i>${k==='B'?'Бар':k}</i><span>${s[1]}</span><em>${o?money(total(o)):''}</em></button>`}).join('')}</div>`}
+const chips=(cur,act)=>`<div class="chs"><button data-a="${act}" data-c="" class="${cur?'':'on'}">Усі</button>${cats().map(c=>`<button data-a="${act}" data-c="${esc(c)}" class="${cur===c?'on':''}">${esc(c)}</button>`).join('')}</div>`;
+const items=(q,c,act)=>{const r=S.menu.filter(m=>!c||q.trim()||m.c===c).map(m=>[m,hit(q,m)]).filter(x=>x[1]);if(q.trim())r.sort((a,b)=>b[1]-a[1]);return r.length?r.map(([m])=>{const u=un(m);return`<button class="it ${u?'off':''}" data-a="${act}" data-m="${m.id}">${m.ph?`<img class="th" src="${m.ph}" alt="">`:''}<div style="flex:1"><b>${esc(m.n)}</b><span>${esc(m.c)}</span></div><div>${u?`<span class="tag">${u}</span>`:`<b>${money(m.p)}</b>`}</div></button>`}).join(''):'<p class="em">Нічого не знайдено. Спробуйте іншу назву або інгредієнт.</p>'};
+const mList=()=>mCards(),pList=()=>items(ui.pq,ui.pc,'add');
+const menuView=()=>`<div class="row"><input data-i="mq" placeholder="Пошук: назва або інгредієнт" value="${esc(ui.q)}"><button data-a="new" style="flex:0 0 auto">Нова страва</button></div>${chips(ui.c,'mc')}<div id="res" class="cg">${mList()}</div>`;
+function cafeView(){const FL={all:'Усі',hall:'Зал',bar:'Бар',n:'Нові',c:'Готуються',r:'Готові',x:'Скасовані'};const ok=l=>ui.f==='all'||(ui.f==='hall'&&l.d==='hall')||(ui.f==='bar'&&l.d==='bar')||(ui.f==='n'&&(l.st==='n'||l.st==='w'))||l.st===ui.f;const h=Object.entries(S.orders).sort((a,b)=>a[1].at-b[1].at).map(([k,o])=>{const ls=o.lines.filter(ok);return ls.length?`<div class="oc"><div class="oh"><b>№${o.no}</b><span>${tn(k)}</span><em>${esc(o.by)}, ${hm(o.at)}</em><b>${money(total(o))}</b></div>${ls.map(l=>`<div class="cl"><div><b>${l.q}×</b> ${esc(l.n)}${l.cm?`<small>${esc(l.cm)}</small>`:''}<small>${l.d==='bar'?'Бар':'Зал'}</small></div><button class="chip ${canSt(l)?'':'lock'}" style="--c:var(${ST[l.st][1]})" data-a="st" data-i="${l.id}">${ST[l.st][0]}</button></div>`).join('')}</div>`:''}).join('');return`<div class="chs">${Object.entries(FL).map(([k,v])=>`<button data-a="fl" data-k="${k}" class="${ui.f===k?'on':''}">${v}</button>`).join('')}</div>${h||'<p class="em">Активних замовлень немає.</p>'}`}
+const aList=()=>S.menu.filter(m=>hit(ui.aq,m)).map(m=>{const u=un(m);return`<div class="it ${u?'off':''}"><div><b>${esc(m.n)}</b><span>${esc(m.c)}${S.off[m.id]&&S.gen&&m.g?', також через генератор':''}</span></div><button data-a="off" data-m="${m.id}">${S.off[m.id]?'Повернути':'Недоступно'}</button></div>`}).join('')||'<p class="em">Нічого не знайдено.</p>';
+function availView(){const n=S.menu.filter(un);return`<button class="big" data-a="gen">${S.gen?'Режим генератора увімкнено. Вимкнути':'Звичайний режим. Увімкнути генератор'}</button><h3>Недоступні зараз: ${n.length}</h3>${n.map(m=>`<div class="it off"><div><b>${esc(m.n)}</b></div><span class="tag">${un(m)}</span></div>`).join('')||'<p class="em">Усе доступно.</p>'}<h3>Керування доступністю</h3><input data-i="aq" placeholder="Знайти страву" value="${esc(ui.aq)}"><div id="res" style="margin-top:8px">${aList()}</div>`}
+const DN=[['b1000',100000,'1000 ₴'],['b500',50000,'500 ₴'],['b200',20000,'200 ₴'],['b100',10000,'100 ₴'],['b50',5000,'50 ₴'],['b20',2000,'20 ₴'],['b10',1000,'10 ₴ купюра'],['c10',1000,'10 ₴ монета'],['c5',500,'5 ₴'],['c2',200,'2 ₴'],['c1',100,'1 ₴'],['k50',50,'50 коп'],['k25',25,'25 коп'],['k10',10,'10 коп']];
+const cashSum=()=>DN.reduce((s,d)=>s+d[1]*(S.cash[d[0]]||0),0);
+const cashView=()=>`<div class="bar"><h2>Підрахунок каси</h2><button data-a="cc">Очистити</button></div>${DN.map(d=>`<div class="cr"><span>${d[2]}</span><div class="s"><button data-a="cq" data-k="${d[0]}" data-d="-1">−</button><input id="in-${d[0]}" data-cs="${d[0]}" type="number" inputmode="numeric" min="0" placeholder="0" value="${S.cash[d[0]]||''}"><button data-a="cq" data-k="${d[0]}" data-d="1">+</button></div><b id="s-${d[0]}">${kf(d[1]*(S.cash[d[0]]||0))}</b></div>`).join('')}<div class="ctot"><span>Разом</span><span id="ctot">${kf(cashSum())}</span></div>`;
+function cashUpd(){DN.forEach(d=>{const e=$('#s-'+d[0]);if(e)e.textContent=kf(d[1]*(S.cash[d[0]]||0))});const t=$('#ctot');if(t)t.textContent=kf(cashSum())}
+const moreView=()=>`<label>Ваше ім’я</label><input data-i="nm" value="${esc(S.user.n)}" placeholder="Ім’я для замовлень"><label>Роль на цьому пристрої</label><select data-i="role">${Object.entries(R).map(([k,v])=>`<option value="${k}" ${S.user.r===k?'selected':''}>${v}</option>`).join('')}</select><h3>Що іде на бар</h3>${cats().map(c=>`<button class="it" data-a="bc" data-c="${esc(c)}"><b>${esc(c)}</b><span>${S.bc.includes(c)?'Бар':'Зал'}</span></button>`).join('')}<h3>Резервна копія</h3><div class="row"><button data-a="bk">Показати копію</button><button data-a="rs">Відновити з тексту</button></div><textarea id="bkt" rows="4" placeholder="Тут з’явиться копія. Щоб відновити, вставте її сюди."></textarea><h3>Закриті замовлення</h3>${S.hist.slice(0,20).map(o=>`<div class="it"><div><b>№${o.no}, ${tn(o.key)}</b><span>${hm(o.closed)}, ${o.pay}</span></div><b>${money(total(o))}</b></div>`).join('')||'<p class="em">Поки порожньо.</p>'}<h3>Історія змін</h3>${S.log.slice(0,30).map(e=>`<small>${hm(e.t)}, ${esc(e.w)}: ${esc(e.x)}</small>`).join('')}`;
+function view(){return{t:tablesView,m:menuView,c:cafeView,a:availView,k:cashView,x:txView,s:moreView}[ui.tab]()}
+function render(){checkNew();$('#app').innerHTML=`<header><div class="bw"><b class="lg">🐩 pydel.system</b></div>${S.gen?'<span class="gen">Генератор</span>':''}<button class="bell" data-a="nt" aria-label="Сповіщення"><svg viewBox='0 0 24 24' width='22' height='22' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9'/><path d='M10.3 21a1.9 1.9 0 0 0 3.4 0'/></svg>${unread()?`<b>${unread()}</b>`:''}</button><span class="me">${esc(who())}</span></header><main>${view()}</main><nav>${[['t','Столики'],['m','Меню'],['c','Кафе'],['a','Доступність'],['k','Каса'],['x','Тех.карта'],['s','Ще']].map(([k,n])=>`<button data-a="tab" data-k="${k}" class="${ui.tab===k?'on':''}">${n}</button>`).join('')}</nav>`}
+/* картка та редагування страви */
+function card(m){const u=un(m);sheet(`${m.ph?`<img class="ph" src="${m.ph}" alt="">`:''}<h2 style="margin-bottom:8px">${esc(m.n)}</h2><b>${money(m.p)}</b> <small>${esc(m.c)}</small>${u?`<p><span class="tag">Недоступно: ${u}</span></p>`:''}<label>Склад</label><p>${esc(m.i)||'Невідомо. Можна додати у редагуванні.'}</p><label>Додати до</label><select id="ct">${keys.map(k=>`<option value="${k}" ${k===(ui.tbl||'1')?'selected':''}>${tn(k)}</option>`).join('')}</select><div class="row" style="margin-top:10px"><button class="big" style="margin:0" data-a="addc" data-m="${m.id}">Додати до замовлення</button></div><div class="row"><label class="lb">${m.ph?'Змінити фото':'Додати фото'}<input type="file" accept="image/*" data-ph="${m.id}" data-ps="card" hidden></label><button data-a="edit" data-m="${m.id}">Редагувати</button></div><button class="gh" data-a="cl">Закрити</button>`)}
+function editor(m){m=m||{id:'',n:'',p:'',c:ui.c||cats()[0],i:''};sheet(`<h2 style="margin-bottom:8px">${m.id?'Редагування':'Нова страва'}</h2><label>Назва</label><input id="en" value="${esc(m.n)}"><label>Ціна, ₴</label><input id="ep" type="number" inputmode="numeric" value="${esc(m.p)}"><label>Категорія (можна вписати нову)</label><input id="ec" list="cl" value="${esc(m.c)}"><datalist id="cl">${cats().map(c=>`<option value="${esc(c)}">`).join('')}</datalist><label>Склад та інгредієнти</label><textarea id="ei" rows="4">${esc(m.i)}</textarea><div class="row" style="margin-top:10px"><button class="big" style="margin:0" data-a="sv" data-m="${m.id}">Зберегти</button></div>${m.id?`<div class="row"><button class="x" data-a="dm" data-m="${m.id}">Видалити страву</button><button data-a="cl">Скасувати</button></div>`:'<button class="gh" data-a="cl">Скасувати</button>'}`)}
+/* тех.карта бару */
+const tcOf=m=>m.tc||{rows:(m.i?m.i.split(/,\s*/).filter(Boolean).map(n=>({n:n[0].toUpperCase()+n.slice(1),a:'',u:'мл'})):[]),st:'',gl:'',gn:''};
+const chipsX=()=>`<div class='chs'><button data-a='xc' data-c='' class='${ui.xc?'':'on'}'>Усі</button>${S.bc.map(c=>`<button data-a='xc' data-c='${esc(c)}' class='${ui.xc===c?'on':''}'>${esc(c)}</button>`).join('')}</div>`;
+const tList=()=>{const r=S.menu.filter(m=>S.bc.includes(m.c)&&(!ui.xc||ui.xq.trim()||m.c===ui.xc)).map(m=>[m,hit(ui.xq,m)]).filter(x=>x[1]);if(ui.xq.trim())r.sort((a,b)=>b[1]-a[1]);return r.length?r.map(([m])=>{const t=tcOf(m),n=t.rows.filter(x=>x.a).length;return`<button class='it' data-a='tcv' data-m='${m.id}'>${m.ph?`<img class='th' src='${m.ph}' alt=''>`:''}<div style='flex:1'><b>${esc(m.n)}</b><span>${n?n+' з '+t.rows.length+' інгр. з грамовкою':t.rows.length?'Грамовку не вказано':'Склад не заповнено'}</span></div></button>`}).join(''):'<p class="em">Нічого не знайдено.</p>'};
+const txView=()=>`<h2 style='margin-bottom:10px'>Тех.карта бар</h2><input data-i='xq' placeholder='Знайти напій або інгредієнт' value='${esc(ui.xq)}' style='margin-bottom:8px'>${chipsX()}<div id='res' class='cg'>${tList2()}</div>`;
+function tcView(m){const t=tcOf(m);sheet(`${m.ph?`<img class='ph' src='${m.ph}' alt=''>`:''}<h2 style='margin-bottom:6px'>${esc(m.n)}</h2><small>${esc(m.c)}${t.gl?', '+esc(t.gl):''}</small><h3>Склад</h3>${t.rows.length?t.rows.map(r=>`<div class='tr'><span>${esc(r.n)}</span><b>${r.a?esc(r.a)+' '+esc(r.u):'—'}</b></div>`).join(''):'<p class="em">Склад не заповнено.</p>'}${t.gn?`<h3>Прикраса</h3><p>${esc(t.gn)}</p>`:''}${t.st?`<h3>Приготування</h3><p style='white-space:pre-wrap'>${esc(t.st)}</p>`:''}<div class='row' style='margin-top:12px'><label class='lb'>${m.ph?'Змінити фото':'Додати фото'}<input type='file' accept='image/*' data-ph='${m.id}' hidden></label><button data-a='tce' data-m='${m.id}'>Редагувати</button></div><button class='gh' data-a='cl'>Закрити</button>`)}
+function tcEdit(m){ui.te=JSON.parse(JSON.stringify(tcOf(m)));ui.tm=m.id;tcForm()}
+function tcForm(){const t=ui.te,m=S.menu.find(x=>x.id===ui.tm);sheet(`<h2 style='margin-bottom:8px'>${esc(m.n)}</h2><h3>Склад і грамовка</h3>${t.rows.map((r,i)=>`<div class='rw'><input data-te='n' data-r='${i}' placeholder='Інгредієнт' value='${esc(r.n)}'><input data-te='a' data-r='${i}' inputmode='decimal' placeholder='К-сть' value='${esc(r.a)}'><select data-te='u' data-r='${i}'>${['мл','г','шт','кап.','ст.л.'].map(u=>`<option ${r.u===u?'selected':''}>${u}</option>`).join('')}</select><button data-a='tcr' data-r='${i}'>×</button></div>`).join('')}<button data-a='tca' style='width:100%;margin:4px 0 8px'>Додати інгредієнт</button><label>Посуд</label><input data-te='gl' value='${esc(t.gl)}' placeholder='Наприклад: хайбол'><label>Прикраса</label><input data-te='gn' value='${esc(t.gn)}'><label>Приготування</label><textarea data-te='st' rows='4'>${esc(t.st)}</textarea><div class='row' style='margin-top:12px'><button class='big' style='margin:0' data-a='tcs'>Зберегти</button><button data-a='cl'>Скасувати</button></div>`)}
+function photo(t){const f=t.files[0],m=S.menu.find(x=>x.id===t.dataset.ph),ps=t.dataset.ps;if(!f||!m)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,640/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);const old=m.ph;m.ph=c.toDataURL('image/jpeg',.72);try{localStorage.setItem(K,JSON.stringify(S))}catch(er){m.ph=old;toast('Немає місця для фото');return}render();if(ps==='card')card(m);else if(ps!=='list')tcView(m)};im.src=r.result};r.readAsDataURL(f)}
+const glassSvg=`<svg viewBox='0 0 120 120' aria-hidden='true'><circle cx='60' cy='62' r='44' fill='rgba(232,80,139,.14)'/><rect x='38' y='22' width='44' height='76' rx='8' fill='rgba(232,80,139,.25)' stroke='rgb(232,80,139)' stroke-width='3'/><rect x='41' y='52' width='38' height='43' rx='5' fill='rgba(232,80,139,.55)'/><path d='M70 10 L62 56' stroke='rgb(232,80,139)' stroke-width='4' stroke-linecap='round'/><circle cx='84' cy='26' r='9' fill='rgb(246,196,64)'/></svg>`;
+const scl=(a,k)=>/^\s*[\d.,]+\s*$/.test(String(a))&&k!==1?String(+(parseFloat(String(a).replace(',','.'))*k).toFixed(1)):a;
+const photoBox=(m,h)=>`<div class='tp' style='height:${h}px;border-radius:18px;margin-bottom:10px'>${m.ph?`<img src='${m.ph}' alt=''>`:ill(m)}<label class='lb ad'>${m.ph?'Змінити фото':'Завантажити фото'}<input type='file' accept='image/*' data-ph='${m.id}' hidden></label></div>`;
+const tList2=()=>{const r=S.menu.filter(m=>S.bc.includes(m.c)&&(!ui.xc||ui.xq.trim()||m.c===ui.xc)).map(m=>[m,hit(ui.xq,m)]).filter(x=>x[1]);if(ui.xq.trim())r.sort((a,b)=>b[1]-a[1]);return r.length?r.map(([m])=>{const t=tcOf(m),s=t.rows.map(x=>x.n+(x.a?' ('+x.a+(x.u?' '+x.u:'')+')':'')).join(', ');return`<div class='tcc' data-a='tcv' data-m='${m.id}'><div class='tp'>${m.ph?`<img src='${m.ph}' alt=''>`:ill(m)}<span class='tg'>${esc(m.c)}</span><span class='pr'>${money(m.p)}</span><label class='lb ad'>${m.ph?'Змінити фото':'Додати фото'}<input type='file' accept='image/*' data-ph='${m.id}' data-ps='list' hidden></label></div><div class='tb2'><b>${esc(m.n)}</b><p>${esc(s)||'Склад не заповнено'}</p><div class='ft'><span>${esc(t.gl)}</span><b>Техкарта →</b></div></div></div>`}).join(''):'<p class="em">Нічого не знайдено.</p>'};
+function tcView(m){ui.tm=m.id;const t=tcOf(m),k=ui.pm||1;sheet(`${photoBox(m,190)}<div class='hd'><div><span class='tg'>${esc(m.c)}</span><h2>${esc(m.n)}</h2></div><span class='pr'>${money(m.p)}</span></div><div class='g2'><div class='bx'><small>Посуд / келих</small><b>${esc(t.gl)||'—'}</b></div><div class='bx'><small>Метод приготування</small><b>${esc(t.me)||'—'}</b></div></div><div class='pmr'><h3>Склад та пропорції</h3><div class='pmw'>${[1,2,3,5].map(n=>`<button data-a='pm' data-k='${n}' class='${k===n?'on':''}'>${n}x</button>`).join('')}</div></div><div class='rws'>${t.rows.length?t.rows.map(r=>`<div class='tr'><span>${esc(r.n)}</span><span>${r.a?(r.u?`<b class='g'>${esc(scl(r.a,k))}</b> ${esc(r.u)}`:esc(r.a)):'—'}</span></div>`).join(''):'<p class="em">Склад не заповнено.</p>'}</div>${t.gn?`<div class='bx gn'><small>Прикраса (гарніш)</small>${esc(t.gn)}</div>`:''}${t.st?`<div class='bx'><small>Нотатки / технологія</small><span style='white-space:pre-wrap'>${esc(t.st)}</span></div>`:''}<div class='row' style='margin-top:12px'><button data-a='tce' data-m='${m.id}'>Редагувати</button><button data-a='cl'>Закрити</button></div>`)}
+function tcForm(){const t=ui.te,m=S.menu.find(x=>x.id===ui.tm);sheet(`<h2 style='margin-bottom:8px'>${esc(m.n)}</h2><label>Посуд / келих</label><input data-te='gl' value='${esc(t.gl)}' placeholder='Хайбол'><label>Метод приготування</label><input data-te='me' value='${esc(t.me)}' placeholder='Білд (у келиху), шейк, стир'><h3>Склад та пропорції</h3>${t.rows.map((r,i)=>`<div class='rw'><input data-te='n' data-r='${i}' placeholder='Інгредієнт' value='${esc(r.n)}'><input data-te='a' data-r='${i}' placeholder='К-сть' value='${esc(r.a)}'><select data-te='u' data-r='${i}'>${['мл','г','шт','кап.','ст.л.','текст'].map(u=>`<option ${(r.u||'текст')===u?'selected':''}>${u}</option>`).join('')}</select><button data-a='tcr' data-r='${i}'>×</button></div>`).join('')}<button data-a='tca' style='width:100%;margin:4px 0 8px'>Додати інгредієнт</button><label>Прикраса (гарніш)</label><input data-te='gn' value='${esc(t.gn)}'><label>Нотатки / технологія</label><textarea data-te='st' rows='4'>${esc(t.st)}</textarea><div class='row' style='margin-top:12px'><button class='big' style='margin:0' data-a='tcs'>Зберегти</button><button data-a='cl'>Скасувати</button></div>`)}
+function ill(m){if(!S.bc.includes(m.c))return`<svg viewBox='0 0 120 120' aria-hidden='true'><circle cx='60' cy='62' r='46' fill='rgba(232,80,139,.14)'/><circle cx='60' cy='62' r='34' fill='#fff' stroke='rgb(232,80,139)' stroke-width='3'/><circle cx='60' cy='62' r='21' fill='rgba(232,80,139,.22)'/><path d='M18 30v26M14 30v14a4 4 0 0 0 8 0V30M102 30c-6 8-6 22 0 26V30' stroke='rgb(232,80,139)' stroke-width='3' fill='none' stroke-linecap='round'/></svg>`;const P=['#f2641e','#4cc43c','#f08a24','#7a3b1d','#d9534f','#e8508b','#e8b923','#7aa7e8'];let h=0;for(const c of m.n)h=(h*31+c.charCodeAt(0))>>>0;const col=P[h%P.length],stem=/чарк|купе|коктейльна|вин|шампан|фуж|мартіні/i.test((m.tc&&m.tc.gl)||'');return`<svg viewBox='0 0 120 120' aria-hidden='true'><circle cx='60' cy='62' r='44' fill='${col}' fill-opacity='.18'/>${stem?`<path d='M30 28h60c0 26-14 40-30 40S30 54 30 28z' fill='${col}' stroke='#9aa4b5' stroke-width='3'/><path d='M60 68v30M44 100h32' stroke='#9aa4b5' stroke-width='3' stroke-linecap='round'/>`:`<rect x='38' y='24' width='44' height='72' rx='8' fill='${col}' fill-opacity='.9' stroke='#9aa4b5' stroke-width='3'/><path d='M72 10L62 58' stroke='#2a3550' stroke-width='4' stroke-linecap='round'/>`}<circle cx='88' cy='26' r='9' fill='#f6c440'/></svg>`}
+function mCards(){const q=ui.q,c=ui.c,r=S.menu.filter(m=>!c||q.trim()||m.c===c).map(m=>[m,hit(q,m)]).filter(x=>x[1]);if(q.trim())r.sort((a,b)=>b[1]-a[1]);return r.length?r.map(([m])=>{const u=un(m);return`<div class='tcc ${u?'off':''}' data-a='card' data-m='${m.id}'><div class='tp'>${m.ph?`<img src='${m.ph}' alt=''>`:ill(m)}<span class='tg'>${esc(m.c)}</span><span class='pr'>${u?'Недоступно':money(m.p)}</span><label class='lb ad'>${m.ph?'Змінити фото':'Додати фото'}<input type='file' accept='image/*' data-ph='${m.id}' data-ps='list' hidden></label></div><div class='tb2'><b>${esc(m.n)}</b><p>${esc(m.i)||'Склад не вказано'}</p></div></div>`}).join(''):'<p class="em">Нічого не знайдено. Спробуйте іншу назву або інгредієнт.</p>'}
+/* події */
+document.addEventListener('click',e=>{const t=e.target;if(t.id==='sh'){closeSheet();return}if(t.closest('label'))return;const b=t.closest('[data-a]');if(!b)return;const d=b.dataset,a=d.a,mm=d.m&&S.menu.find(x=>x.id===d.m),f=d.i&&find(d.i);
+switch(a){
+case'tab':ui.tab=d.k;ui.tbl=null;render();break;
+case'open':ui.tbl=d.k;render();break;
+case'back':ui.tbl=null;render();break;
+case'cl':closeSheet();break;
+case'yes':closeSheet();if(pend)pend();pend=null;break;
+case'pick':sheet(`<input data-i="pq" placeholder="Пошук: назва або інгредієнт" value="${esc(ui.pq)}">${chips(ui.pc,'pc')}<div id="res">${pList()}</div><button class="big" data-a="cl" style="margin-top:8px">Готово</button>`);break;
+case'pc':ui.pc=d.c;$('#sh').querySelector('.chs').outerHTML=chips(ui.pc,'pc');$('#res').innerHTML=pList();break;
+case'mc':ui.c=d.c;render();break;
+case'add':if(mm)addLine(ui.tbl,mm);break;
+case'card':if(mm)card(mm);break;
+case'addc':if(mm){const k=$('#ct').value;addLine(k,mm);if(un(mm)===''){closeSheet();ui.tab='t';ui.tbl=k;render()}}break;
+case'q':if(f){f[2].q=Math.max(1,f[2].q+(+d.d));log(tn(f[0])+': '+f[2].n+' ×'+f[2].q);note(f[2].d==='bar'?['bar']:['cook'],'qt',tn(f[0]),f[2].n+' ×'+f[2].q);save();render()}break;
+case'st':if(f){if(!canSt(f[2])){toast(f[2].d==='bar'?'Статус барних позицій змінює бармен':'Статус позицій залу змінює офіціант');break}if(f[2].st==='x')break;f[2].st=NX[f[2].st];if(f[2].st==='c'||f[2].st==='r')note(['waiter'],'st',tn(f[0]),f[2].n,f[2].id);log(tn(f[0])+': '+f[2].n+' — '+ST[f[2].st][0]);save();render()}break;
+case'cx':if(f){f[2].st='x';note(f[2].d==='bar'?['bar']:['cook'],'cx',tn(f[0]),f[2].n);log(tn(f[0])+': скасовано '+f[2].n);save();render()}break;
+case'del':if(f){f[1].lines=f[1].lines.filter(l=>l!==f[2]);if(!f[1].lines.length)delete S.orders[f[0]];save();render()}break;
+case'bill':{const o=S.orders[ui.tbl];o.bill=!o.bill;save();render()}break;
+case'mv':sheet('<h2 style="margin-bottom:8px">Перенести на</h2><div class="grid">'+keys.filter(k=>!S.orders[k]).map(k=>`<button class="tb free" data-a="mvto" data-k="${k}"><i>${k==='B'?'Бар':k}</i></button>`).join('')+'</div>');break;
+case'mvto':S.orders[d.k]=S.orders[ui.tbl];delete S.orders[ui.tbl];log('Перенесено '+tn(ui.tbl)+' на '+tn(d.k));ui.tbl=d.k;save();closeSheet();render();break;
+case'pay':{const k=ui.tbl,o=S.orders[k];ask('Закрити замовлення '+tn(k)+' на '+money(total(o))+' ('+d.p.toLowerCase()+')?',()=>{o.key=k;o.pay=d.p;o.closed=Date.now();S.hist.unshift(o);delete S.orders[k];log('Закрито '+tn(k)+', '+d.p);save();ui.tbl=null;render()})}break;
+case'clr':ask('Очистити '+tn(ui.tbl)+' без оплати?',()=>{delete S.orders[ui.tbl];log('Очищено '+tn(ui.tbl));save();ui.tbl=null;render()});break;
+case'fl':ui.f=d.k;render();break;
+case'gen':if(S.user.r!=='admin'){toast('Режим генератора вмикає адмін');break}S.gen=!S.gen;log('Генератор: '+(S.gen?'увімк.':'вимк.'));save();render();break;
+case'off':if(S.user.r!=='admin'){toast('Доступність змінює адмін');break}S.off[d.m]=!S.off[d.m];if(!S.off[d.m])delete S.off[d.m];log((S.off[d.m]?'Недоступно: ':'Повернено: ')+mm.n);save();render();break;
+case'cq':{S.cash[d.k]=Math.max(0,(S.cash[d.k]||0)+(+d.d));$('#in-'+d.k).value=S.cash[d.k]||'';save();cashUpd()}break;
+case'cc':ask('Очистити підрахунок і почати новий?',()=>{S.cash={};save();render()});break;
+case'bc':S.bc=S.bc.includes(d.c)?S.bc.filter(c=>c!==d.c):S.bc.concat(d.c);save();render();break;
+case'bk':$('#bkt').value=JSON.stringify(S);break;
+case'rs':try{const x=JSON.parse($('#bkt').value);if(!x.menu)throw 0;S=x;save();render();toast('Відновлено')}catch(er){toast('Не вдалося прочитати копію')}break;
+case'new':if(S.user.r!=='admin'){toast('Меню редагує адмін');break}editor();break;
+case'edit':if(S.user.r!=='admin'){toast('Меню редагує адмін');break}editor(mm);break;
+case'sv':{const n=$('#en').value.trim();if(!n){toast('Вкажіть назву');break}const x=mm||{id:'m'+uid(),g:false};x.n=n;x.p=+$('#ep').value||0;x.c=$('#ec').value.trim()||'Інше';x.i=$('#ei').value.trim();if(!mm)S.menu.push(x);log('Меню: '+n);save();closeSheet();render()}break;
+case'dm':ask('Видалити «'+mm.n+'» з меню?',()=>{S.menu=S.menu.filter(x=>x!==mm);save();render()});break;
+case'nt':ui.nmode=false;ui.nsel={};ntOpen();break;
+case'nm':ui.nmode=!ui.nmode;ui.nsel={};ntSheet();break;
+case'ns':if(ui.nsel[d.n])delete ui.nsel[d.n];else ui.nsel[d.n]=1;ntSheet();break;
+case'nca':S.hid=S.hid||{};mine().forEach(n=>S.hid[n.id]=1);save();ntSheet();render();toast('Очищено тільки у вас');break;
+case'ncs':S.hid=S.hid||{};Object.keys(ui.nsel).forEach(id=>S.hid[id]=1);ui.nsel={};ui.nmode=false;save();ntSheet();render();toast('Очищено тільки у вас');break;
+case'xc':ui.xc=d.c;render();break;
+case'tcv':if(mm){ui.pm=1;tcView(mm)}break;
+case'pm':ui.pm=+d.k;tcView(S.menu.find(x=>x.id===ui.tm));break;
+case'tce':if(S.user.r==='waiter'||S.user.r==='cook'){toast('Тех.карту змінює бармен або адмін');break}if(mm)tcEdit(mm);break;
+case'tca':ui.te.rows.push({n:'',a:'',u:'мл'});tcForm();break;
+case'tcr':ui.te.rows.splice(+d.r,1);tcForm();break;
+case'tcs':{const m=S.menu.find(x=>x.id===ui.tm),t=ui.te;m.tc={rows:t.rows.filter(r=>r.n.trim()),st:t.st,gl:t.gl,gn:t.gn,me:t.me};log('Тех.карта: '+m.n);save();render();tcView(m)}break;
+}});
+document.addEventListener('input',e=>{const t=e.target,i=t.dataset.i;
+if(i==='mq'){ui.q=t.value;$('#res').innerHTML=mList()}
+else if(i==='pq'){ui.pq=t.value;$('#res').innerHTML=pList()}
+else if(i==='aq'){ui.aq=t.value;$('#res').innerHTML=aList()}
+else if(i==='xq'){ui.xq=t.value;$('#res').innerHTML=tList2()}
+else if(t.dataset.te){const d=t.dataset;let v=t.value;if(d.te==='u'&&v==='текст')v='';if(d.r!==undefined)ui.te.rows[+d.r][d.te]=v;else ui.te[d.te]=v}
+else if(i==='nm'){S.user.n=t.value;save()}
+else if(t.dataset.i2){const f=find(t.dataset.i2);if(f){f[2].cm=t.value;save()}}
+else if(t.dataset.cs){S.cash[t.dataset.cs]=Math.max(0,parseInt(t.value)||0);save();cashUpd()}});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset.ph){photo(t);return}if(t.dataset.i==='role'){S.user.r=t.value;ui.f=t.value==='cook'?'hall':t.value==='bar'?'bar':'all';save();render()}else if(t.dataset.i2){const f=find(t.dataset.i2);if(f){log(tn(f[0])+': коментар до '+f[2].n);note(f[2].d==='bar'?['bar']:['cook'],'cm',tn(f[0]),f[2].n+': '+(f[2].cm||'—'));save()}}});
+render();
+</script>
+</body>
+</html>
