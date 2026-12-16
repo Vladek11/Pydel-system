@@ -358,7 +358,8 @@ const un=m=>S.off[m.id]?'вручну':(S.gen&&m.g?'генератор':'');
 const tn=k=>k==='B'?'Бар':'Столик '+k;
 const total=o=>o.lines.filter(l=>l.st!=='x').reduce((s,l)=>s+l.p*l.q,0);
 const keys=[...Array(10)].map((_,i)=>String(i+1)).concat('B');
-const canSt=l=>S.user.r==='admin'||(l.d==='bar'?S.user.r==='bar':(S.user.r==='waiter'||S.user.r==='cook'));
+const full=()=>S.user.r==='admin'||S.user.r==='waiter'||S.user.r==='bar'||!!S.user.adm;
+const canSt=l=>full()||(l.d==='bar'?S.user.r==='bar':(S.user.r==='waiter'||S.user.r==='cook'));
 function find(id){for(const k in S.orders){const l=S.orders[k].lines.find(x=>x.id===id);if(l)return[k,S.orders[k],l]}return null}
 function toast(t){let e=$('#toast');if(!e){e=document.createElement('div');e.id='toast';document.body.appendChild(e)}e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,1800)}
 function sheet(h){const e=$('#sh');e.innerHTML='<div class="pn">'+h+'</div>';e.hidden=false}
@@ -454,15 +455,15 @@ case'mvto':S.orders[d.k]=S.orders[ui.tbl];delete S.orders[ui.tbl];log('Пере�
 case'pay':{const k=ui.tbl,o=S.orders[k];ask('Закрити замовлення '+tn(k)+' на '+money(total(o))+' ('+d.p.toLowerCase()+')?',()=>{o.key=k;o.pay=d.p;o.closed=Date.now();S.hist.unshift(o);delete S.orders[k];log('Закрито '+tn(k)+', '+d.p);save();ui.tbl=null;render()})}break;
 case'clr':ask('Очистити '+tn(ui.tbl)+' без оплати?',()=>{delete S.orders[ui.tbl];log('Очищено '+tn(ui.tbl));save();ui.tbl=null;render()});break;
 case'fl':ui.f=d.k;render();break;
-case'gen':if(S.user.r!=='admin'){toast('Режим генератора вмикає адмін');break}S.gen=!S.gen;log('Генератор: '+(S.gen?'увімк.':'вимк.'));save();render();break;
-case'off':if(S.user.r!=='admin'){toast('Доступність змінює адмін');break}S.off[d.m]=!S.off[d.m];if(!S.off[d.m])delete S.off[d.m];log((S.off[d.m]?'Недоступно: ':'Повернено: ')+mm.n);save();render();break;
+case'gen':if(!full()){toast('Режим генератора вмикає адмін');break}S.gen=!S.gen;log('Генератор: '+(S.gen?'увімк.':'вимк.'));save();render();break;
+case'off':if(!full()){toast('Доступність змінює адмін');break}S.off[d.m]=!S.off[d.m];if(!S.off[d.m])delete S.off[d.m];log((S.off[d.m]?'Недоступно: ':'Повернено: ')+mm.n);save();render();break;
 case'cq':{S.cash[d.k]=Math.max(0,(S.cash[d.k]||0)+(+d.d));$('#in-'+d.k).value=S.cash[d.k]||'';save();cashUpd()}break;
 case'cc':ask('Очистити підрахунок і почати новий?',()=>{S.cash={};save();render()});break;
 case'bc':S.bc=S.bc.includes(d.c)?S.bc.filter(c=>c!==d.c):S.bc.concat(d.c);save();render();break;
 case'bk':$('#bkt').value=JSON.stringify(S);break;
 case'rs':try{const x=JSON.parse($('#bkt').value);if(!x.menu)throw 0;S=x;save();render();toast('Відновлено')}catch(er){toast('Не вдалося прочитати копію')}break;
-case'new':if(S.user.r!=='admin'){toast('Меню редагує адмін');break}editor();break;
-case'edit':if(S.user.r!=='admin'){toast('Меню редагує адмін');break}editor(mm);break;
+case'new':if(!full()){toast('Меню редагує адмін');break}editor();break;
+case'edit':if(!full()){toast('Меню редагує адмін');break}editor(mm);break;
 case'sv':{const n=$('#en').value.trim();if(!n){toast('Вкажіть назву');break}const x=mm||{id:'m'+uid(),g:false};x.n=n;x.p=+$('#ep').value||0;x.c=$('#ec').value.trim()||'Інше';x.i=$('#ei').value.trim();if(!mm)S.menu.push(x);log('Меню: '+n);save();closeSheet();render()}break;
 case'dm':ask('Видалити «'+mm.n+'» з меню?',()=>{S.menu=S.menu.filter(x=>x!==mm);save();render()});break;
 case'nt':ui.nmode=false;ui.nsel={};ntOpen();break;
@@ -471,13 +472,13 @@ case'ns':if(ui.nsel[d.n])delete ui.nsel[d.n];else ui.nsel[d.n]=1;ntSheet();break
 case'nca':S.hid=S.hid||{};mine().forEach(n=>S.hid[n.id]=1);save();ntSheet();render();toast('Очищено тільки у вас');break;
 case'ncs':S.hid=S.hid||{};Object.keys(ui.nsel).forEach(id=>S.hid[id]=1);ui.nsel={};ui.nmode=false;save();ntSheet();render();toast('Очищено тільки у вас');break;
 case'login':doLogin();break;
-case'gl':if(S.user.r!=='admin'){toast('Список генератора змінює адмін');break}if(mm){mm.g=!mm.g;log('Генератор: '+(mm.g?'додано ':'прибрано ')+mm.n);save();render()}break;
+case'gl':if(!full()){toast('Список генератора змінює адмін');break}if(mm){mm.g=!mm.g;log('Генератор: '+(mm.g?'додано ':'прибрано ')+mm.n);save();render()}break;
 case'inst':if(window._ip){window._ip.prompt();window._ip=null;render()}break;
 case'logout':doLogout();break;
 case'xc':ui.xc=d.c;render();break;
 case'tcv':if(mm){ui.pm=1;tcView(mm)}break;
 case'pm':ui.pm=+d.k;tcView(S.menu.find(x=>x.id===ui.tm));break;
-case'tce':if(S.user.r==='waiter'||S.user.r==='cook'){toast('Тех.карту змінює бармен або адмін');break}if(mm)tcEdit(mm);break;
+case'tce':if(!full()){toast('Тех.карту змінює бармен, офіціант або адмін');break}if(mm)tcEdit(mm);break;
 case'tca':ui.te.rows.push({n:'',a:'',u:'мл'});tcForm();break;
 case'tcr':ui.te.rows.splice(+d.r,1);tcForm();break;
 case'tcs':{const m=S.menu.find(x=>x.id===ui.tm),t=ui.te;m.tc={rows:t.rows.filter(r=>r.n.trim()),st:t.st,gl:t.gl,gn:t.gn,me:t.me};log('Тех.карта: '+m.n);save();render();tcView(m)}break;
