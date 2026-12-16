@@ -334,6 +334,12 @@ if(!S||!S.menu)S={menu:seed(),cats:[],bc:BAR.slice(),orders:{},hist:[],gen:false
 const ui={tab:'t',tbl:null,q:'',c:'',pq:'',pc:'',aq:'',f:'all',xq:'',xc:'Коктейлі'};
 const persist=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};const save=()=>{persist();sched()};
 S.nt=S.nt||[];S.dev=S.dev||uid();S.seen=S.seen||0;
+[['a1','Акційні пропозиції','К подарунок',1,'Кожну середу при замовленні двох будь-яких коктейлів - третій коктейль у подарунок (будб який)'],
+['a2','Акційні пропозиції','піца пепероні подарунок',1,'З понеділка по п’ятницю КОМБО піца. 1+1=3 При замовленні двох піца, третя в подарунок (на вибір або пепероні або українська) Акція діє до 16:00'],
+['a3','Акційні пропозиції','піца українська подарунок',1,'З понеділка по п’ятницю КОМБО піца. 1+1=3 При замовленні двох піца, третя в подарунок (на вибір або пепероні або українська) Акція діє до 16:00'],
+['a4','Акційні пропозиції','П подарунок',0,'"Сієста Prosecco" щовівторка та щочетверга. Платиш за 1 бокал - далі п’єш до 5 бокалів на персону (один бокал в руки, допили-беріть новий)'],
+['a5','Акційні пропозиції','Бульйон подарунок',1,'Щонеділі та щопонеділка "рятувальний" бульйон, при замовленні будь- якої страви з меню'],
+['p14','Додатки до піци','Прошутто',110,'']].forEach(([id,c,n,p,i])=>{if(!S.menu.some(m=>m.id===id))S.menu.push({id,c,n,p,i,g:false})});persist();
 {const t=S.menu.find(m=>m.n==='Tequila Sunrise');if(t&&!t.tc){t.tc={rows:[{n:'Срібна текіла',a:'50',u:'мл'},{n:'Апельсиновий сік',a:'150',u:'мл'},{n:'Сироп Гренадін',a:'15',u:'мл'},{n:'Лід',a:'повний келих',u:''}],gl:'Хайбол',me:'Білд (у келиху)',gn:'Слайс апельсина / лайм',st:'Наливати гренадін обережно по стінці або через барну ложку для ефекту світанку.'};save()}}
 const who=()=>S.user.n||R[S.user.r];
 const log=t=>{S.log.unshift({t:Date.now(),w:who(),x:t});if(S.log.length>80)S.log.length=80};
@@ -507,7 +513,7 @@ function softRender(){const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELEC
 document.addEventListener('focusout',()=>{if(_pr){_pr=false;setTimeout(()=>{const a=document.activeElement;if(!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)))render()},60)}});
 async function fetchOne(id,warn){const{data:r}=await sb.from('docs').select('id,data,v').eq('id',id).maybeSingle();if(r){applyRow(r);ver[id]=r.v;sent[id]=cj(toDocs()[id]||r.data)}else{applyDel(id);delete ver[id];delete sent[id]}if(warn)toast('Зміну не збережено: цю позицію щойно змінив інший співробітник');persist();saveSync();softRender()}
 async function upd(id,data,s){const by=ses.user.email;
-if(ver[id]===undefined){const{error}=await sb.from('docs').insert({id,data,v:1,by});if(!error){ver[id]=1;sent[id]=s;return}if(error.code==='23505'||error.code==='42501'){await fetchOne(id,error.code==='42501');return}throw error}
+if(ver[id]===undefined){const{error}=await sb.from('docs').insert({id,data,v:1,by});if(!error){ver[id]=1;sent[id]=s;return}if(error.code==='23505'||error.code==='42501'){await fetchOne(id,false);return}throw error}
 const{data:r,error}=await sb.from('docs').update({data,v:ver[id]+1,by,updated_at:new Date().toISOString()}).eq('id',id).eq('v',ver[id]).select('v');
 if(error){if(error.code==='42501'){await fetchOne(id,true);return}throw error}
 if(!r.length){await fetchOne(id,true);return}ver[id]=r[0].v;sent[id]=s}
