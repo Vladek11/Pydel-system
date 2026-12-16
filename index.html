@@ -5,6 +5,14 @@
 <title>YellowBB</title>
 <meta name="claude:search" content="Робочий застосунок кафе YellowBB для офіціанта та бармена: столики 1–10 і бар, електронне меню з розумним пошуком, замовлення зі статусами, режим генератора, доступність страв і підрахунок каси. Дані зберігаються на пристрої. Схожий на касовий POS-додаток для кафе.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#6b1f46">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="pydel">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" type="image/png" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700&family=Unbounded:wght@600;800&family=Pacifico&display=swap">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
 <style>
@@ -398,7 +406,7 @@ const DN=[['b1000',100000,'1000 ₴'],['b500',50000,'500 ₴'],['b200',20000,'20
 const cashSum=()=>DN.reduce((s,d)=>s+d[1]*(S.cash[d[0]]||0),0);
 const cashView=()=>`<div class="bar"><h2>Підрахунок каси</h2><button data-a="cc">Очистити</button></div>${DN.map(d=>`<div class="cr"><span>${d[2]}</span><div class="s"><button data-a="cq" data-k="${d[0]}" data-d="-1">−</button><input id="in-${d[0]}" data-cs="${d[0]}" type="number" inputmode="numeric" min="0" placeholder="0" value="${S.cash[d[0]]||''}"><button data-a="cq" data-k="${d[0]}" data-d="1">+</button></div><b id="s-${d[0]}">${kf(d[1]*(S.cash[d[0]]||0))}</b></div>`).join('')}<div class="ctot"><span>Разом</span><span id="ctot">${kf(cashSum())}</span></div>`;
 function cashUpd(){DN.forEach(d=>{const e=$('#s-'+d[0]);if(e)e.textContent=kf(d[1]*(S.cash[d[0]]||0))});const t=$('#ctot');if(t)t.textContent=kf(cashSum())}
-const moreView=()=>`<label>Ваше ім’я</label><input data-i="nm" value="${esc(S.user.n)}" placeholder="Ім’я для замовлень"><label>Роль на цьому пристрої</label><select data-i="role" ${AUTH&&!S.user.adm?'disabled':''}>${Object.entries(R).map(([k,v])=>`<option value="${k}" ${S.user.r===k?'selected':''}>${v}</option>`).join('')}</select>${AUTH&&ses?`<h3>Акаунт</h3><div class="it"><div><b>${esc(ses.user.email)}</b><span>${_ok?'Синхронізовано':'Немає зв’язку, зміни збережуться'}</span></div><button data-a="logout">Вийти</button></div>`:''}<h3>Що іде на бар</h3>${cats().map(c=>`<button class="it" data-a="bc" data-c="${esc(c)}"><b>${esc(c)}</b><span>${S.bc.includes(c)?'Бар':'Зал'}</span></button>`).join('')}<h3>Резервна копія</h3><div class="row"><button data-a="bk">Показати копію</button><button data-a="rs">Відновити з тексту</button></div><textarea id="bkt" rows="4" placeholder="Тут з’явиться копія. Щоб відновити, вставте її сюди."></textarea><h3>Закриті замовлення</h3>${S.hist.slice(0,20).map(o=>`<div class="it"><div><b>№${o.no}, ${tn(o.key)}</b><span>${hm(o.closed)}, ${o.pay}</span></div><b>${money(total(o))}</b></div>`).join('')||'<p class="em">Поки порожньо.</p>'}<h3>Історія змін</h3>${S.log.slice(0,30).map(e=>`<small>${hm(e.t)}, ${esc(e.w)}: ${esc(e.x)}</small>`).join('')}`;
+const moreView=()=>`${window._ip?'<button class="big" data-a="inst">Встановити додаток</button>':''}<label>Ваше ім’я</label><input data-i="nm" value="${esc(S.user.n)}" placeholder="Ім’я для замовлень"><label>Роль на цьому пристрої</label><select data-i="role" ${AUTH&&!S.user.adm?'disabled':''}>${Object.entries(R).map(([k,v])=>`<option value="${k}" ${S.user.r===k?'selected':''}>${v}</option>`).join('')}</select>${AUTH&&ses?`<h3>Акаунт</h3><div class="it"><div><b>${esc(ses.user.email)}</b><span>${_ok?'Синхронізовано':'Немає зв’язку, зміни збережуться'}</span></div><button data-a="logout">Вийти</button></div>`:''}<h3>Що іде на бар</h3>${cats().map(c=>`<button class="it" data-a="bc" data-c="${esc(c)}"><b>${esc(c)}</b><span>${S.bc.includes(c)?'Бар':'Зал'}</span></button>`).join('')}<h3>Резервна копія</h3><div class="row"><button data-a="bk">Показати копію</button><button data-a="rs">Відновити з тексту</button></div><textarea id="bkt" rows="4" placeholder="Тут з’явиться копія. Щоб відновити, вставте її сюди."></textarea><h3>Закриті замовлення</h3>${S.hist.slice(0,20).map(o=>`<div class="it"><div><b>№${o.no}, ${tn(o.key)}</b><span>${hm(o.closed)}, ${o.pay}</span></div><b>${money(total(o))}</b></div>`).join('')||'<p class="em">Поки порожньо.</p>'}<h3>Історія змін</h3>${S.log.slice(0,30).map(e=>`<small>${hm(e.t)}, ${esc(e.w)}: ${esc(e.x)}</small>`).join('')}`;
 function view(){return{t:tablesView,m:menuView,c:cafeView,a:availView,k:cashView,x:txView,s:moreView}[ui.tab]()}
 function render(){if(needLogin()){loginView();return}checkNew();$('#app').innerHTML=`<header><div class="bw"><b class="lg">🐩 pydel.system</b></div>${S.gen?'<span class="gen">Генератор</span>':''}<button class="bell" data-a="nt" aria-label="Сповіщення"><svg viewBox='0 0 24 24' width='22' height='22' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9'/><path d='M10.3 21a1.9 1.9 0 0 0 3.4 0'/></svg>${unread()?`<b>${unread()}</b>`:''}</button><span class="me">${esc(who())}${AUTH?` <i class="dot ${_ok?'ok':'off'}"></i>`:''}</span></header><main>${view()}</main><nav>${[['t','Столики'],['m','Меню'],['c','Кафе'],['a','Доступність'],['k','Каса'],['x','Тех.карта'],['s','Ще']].map(([k,n])=>`<button data-a="tab" data-k="${k}" class="${ui.tab===k?'on':''}">${n}</button>`).join('')}</nav>`}
 /* картка та редагування страви */
@@ -462,6 +470,7 @@ case'ns':if(ui.nsel[d.n])delete ui.nsel[d.n];else ui.nsel[d.n]=1;ntSheet();break
 case'nca':S.hid=S.hid||{};mine().forEach(n=>S.hid[n.id]=1);save();ntSheet();render();toast('Очищено тільки у вас');break;
 case'ncs':S.hid=S.hid||{};Object.keys(ui.nsel).forEach(id=>S.hid[id]=1);ui.nsel={};ui.nmode=false;save();ntSheet();render();toast('Очищено тільки у вас');break;
 case'login':doLogin();break;
+case'inst':if(window._ip){window._ip.prompt();window._ip=null;render()}break;
 case'logout':doLogout();break;
 case'xc':ui.xc=d.c;render();break;
 case'tcv':if(mm){ui.pm=1;tcView(mm)}break;
@@ -551,6 +560,9 @@ try{ses=(await sb.auth.getSession()).data.session}catch(e){}
 ready=true;if(ses)await afterLogin();else render();
 addEventListener('online',()=>sync());addEventListener('offline',()=>{_ok=false;dot()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()})}
+if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();window._ip=e;if(ui.tab==='s')render()});
+addEventListener('appinstalled',()=>{window._ip=null;if(ui.tab==='s')render()});
 boot();
 </script>
 </body>
